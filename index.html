@@ -4,18 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Atlas prototypes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
   <style>
-    :root { --bg: #0f1218; --card: #171b23; --line: #262c38; --text: #e8eaef; --muted: #9aa3b2; --accent: #7cc4ff; }
-    @media (prefers-color-scheme: light) { :root { --bg: #f6f7f9; --card: #fff; --line: #e1e4ea; --text: #1a1d24; --muted: #5b6474; --accent: #1f6fd1; } }
+    /* The Observatory Library: a text page, so it sits on parchment; each prototype is a catalog card. */
+    :root { --bg: #EDE3CF; --card: #F5EEDF; --line: #D3C3A2; --rule: #B9A57F; --text: #2B2118; --muted: #6B5843; --accent: #8A4B12; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse 110% 70% at 50% 0%, #F3EBDB 0%, #EDE3CF 55%, #E6DAC1 100%) fixed, var(--bg); box-shadow: inset 0 0 90px rgba(120, 88, 48, 0.2); color: var(--text); font: 17px/1.55 "Source Serif 4", Georgia, serif; }
     main { max-width: 680px; margin: 0 auto; padding: 56px 16px; }
-    h1 { font-size: 28px; margin: 0 0 6px; }
-    .lede { color: var(--muted); margin: 0 0 32px; }
-    a.card { display: block; padding: 18px 20px; margin-bottom: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; }
-    a.card:hover, a.card:focus-visible { border-color: var(--accent); }
-    .name { color: var(--accent); font-weight: 600; }
-    .desc { color: var(--muted); margin-top: 2px; }
+    h1 { font: 600 44px/1.05 "Cormorant Garamond", Georgia, serif; margin: 0 0 8px; }
+    .lede { color: var(--muted); margin: 0 0 28px; padding-bottom: 22px; border-bottom: 3px double var(--rule); }
+    a.card { display: block; padding: 18px 20px; margin-bottom: 12px; background: linear-gradient(180deg, #F8F2E6 0%, #F2EAD9 100%); border: 1px solid var(--line); border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 14px -11px rgba(60, 40, 15, 0.45); color: inherit; text-decoration: none; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
+    a.card:hover, a.card:focus-visible { border-color: var(--text); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 20px -12px rgba(60, 40, 15, 0.55); outline: none; }
+    .name { color: var(--accent); font: 500 13px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.06em; }
+    .desc { color: var(--text); margin-top: 4px; }
   </style>
 </head>
 <body>

@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atlas Terrain</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2307080d'/%3E%3Cpath d='M5 22 L12 12 L17 18 L21 13 L27 22 Z' fill='%238bc5ff'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230D0A07'/%3E%3Cpath d='M5 22 L12 12 L17 18 L21 13 L27 22 Z' fill='%23E8B46A'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -15,11 +15,13 @@
     } }
   </script>
   <style>
+    /* The Observatory Library: the terrain is all Sky (warm umber-black, lamplight, candlelit stars). */
     :root {
-      --bg: #07080d; --surface: #151c2b; --surface-2: #1d2638; --surface-3: #273147;
-      --line: rgba(170, 190, 240, 0.14); --line-strong: rgba(170, 190, 240, 0.26);
-      --text: #e8ecf6; --muted: #a9b1c7; --faint: #959db4; --accent: #8bc5ff; --down: #f4a3c0;
-      --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; --sans: "IBM Plex Sans", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+      --bg: #0D0A07; --surface: #1E160E; --surface-2: #271D13; --surface-3: #33271B;
+      --line: #3A2C1E; --line-strong: #524029;
+      --text: #F2E8D5; --muted: #CDBC9E; --faint: #A99677; --accent: #E8B46A; --on-lamp: #1A120A; --down: #D59BB8;
+      --glass: rgba(30, 22, 14, 0.92); --halo: #0D0A07;
+      --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; --sans: "Source Serif 4", Georgia, serif; --display: "Cormorant Garamond", "Source Serif 4", Georgia, serif;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; }
@@ -27,59 +29,59 @@
     #gl { display: block; width: 100%; height: 100%; cursor: grab; }
     #gl:active { cursor: grabbing; }
     #labels { position: fixed; inset: 0; pointer-events: none; }
-    .lab { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; line-height: 1.15; text-shadow: 0 0 4px #05060a, 0 0 8px #05060a, 0 1px 2px #05060a; }
-    .lab.region { font-weight: 800; font-size: 17px; color: #f2f5fb; letter-spacing: 0.01em; }
-    .lab.region.small { font-size: 14px; }
-    .lab.super { font-size: 19px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .lab.concept { font-size: 12px; color: #dfe5f2; transform: translate(8px, -50%); }
+    .lab { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; line-height: 1.15; text-shadow: 0 0 4px var(--halo), 0 0 8px var(--halo), 0 1px 2px var(--halo); }
+    .lab.region { font-family: var(--display); font-weight: 700; font-size: 20px; color: #F4EAD6; letter-spacing: 0.01em; }
+    .lab.region.small { font-size: 16px; }
+    .lab.super { font-family: var(--mono); font-weight: 600; font-size: 17px; text-transform: uppercase; letter-spacing: 0.12em; }
+    .lab.concept { font: 12px var(--mono); color: #EADFC9; transform: translate(8px, -50%); }
     .lab.concept .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
     .lab.gap { font: italic 12px var(--sans); color: var(--down); transform: translate(-50%, 0); }
-    .lab.picked { font-weight: 700; font-size: 13px; color: #fff; pointer-events: auto; }
+    .lab.picked { font-family: var(--display); font-weight: 700; font-size: 17px; color: #FFF3DC; pointer-events: auto; }
     .lab.picked a { color: var(--accent); margin-left: 6px; font-weight: 500; }
     header { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; pointer-events: none; }
     header > * { pointer-events: auto; }
-    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(12, 15, 24, 0.88); color: var(--text); font: 600 13px var(--sans); text-decoration: none; }
-    .pill:hover { border-color: var(--accent); }
-    .title { font: 700 15px var(--sans); color: var(--text); padding: 0 4px; text-shadow: 0 0 6px #05060a; }
-    .title em { font: 500 11px var(--mono); color: var(--faint); font-style: normal; margin-left: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
-    .modes { display: inline-flex; align-items: center; gap: 3px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(12, 15, 24, 0.88); }
-    .modes .ml { font: 500 11px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 8px 0 10px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--accent); color: var(--on-lamp); border-color: var(--accent); font: 600 13px var(--sans); text-decoration: none; }
+    .pill:hover { background: #F0C384; border-color: #F0C384; }
+    .title { font: 600 22px var(--display); color: var(--text); padding: 0 4px; text-shadow: 0 0 6px var(--halo); }
+    .title em { font: 500 12px var(--mono); color: var(--faint); font-style: normal; margin-left: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .modes { display: inline-flex; align-items: center; gap: 3px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--glass); }
+    .modes .ml { font: 500 12px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 8px 0 10px; }
     .modes button { border: 0; border-radius: 999px; padding: 6px 12px; background: transparent; color: var(--muted); font: 500 13px var(--sans); cursor: pointer; }
     .modes button:hover { color: var(--text); background: var(--surface-2); }
-    .modes button.on { background: var(--surface-3); color: var(--text); font-weight: 700; }
+    .modes button.on { background: var(--accent); color: var(--on-lamp); font-weight: 600; }
     .spacer { flex: 1; }
     .search { position: relative; }
-    .search input { width: 240px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(12, 15, 24, 0.88); color: var(--text); font: 13px var(--sans); }
+    .search input { width: 240px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--glass); color: var(--text); font: 12px var(--mono); }
     .search input:focus { outline: none; border-color: var(--accent); }
     #results { position: absolute; top: 40px; right: 0; width: 300px; max-height: 320px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px; padding: 4px; }
     #results button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); font: 13px var(--sans); cursor: pointer; }
     #results button:hover, #results button.active { background: var(--surface-2); }
-    #results .n { margin-left: auto; color: var(--faint); font: 11px var(--mono); }
+    #results .n { margin-left: auto; color: var(--faint); font: 12px var(--mono); }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
-    #mode-line { position: fixed; top: 60px; left: 16px; margin: 0; font-size: 14.5px; color: #dfe5f2; text-shadow: 0 0 6px #05060a; max-width: 760px; }
-    #mode-line .sugg { margin-left: 6px; padding: 1px 8px; border: 1px dashed var(--line-strong); border-radius: 999px; font: 11px var(--mono); color: var(--muted); }
-    .legend { position: fixed; left: 12px; bottom: 12px; max-width: 380px; display: grid; gap: 5px; padding: 12px 14px; font: 12px/1.45 var(--mono); color: #c9d0de; background: rgba(12, 15, 24, 0.9); border: 1px solid var(--line); border-radius: 14px; }
-    .legend b { color: #eef2fb; font-weight: 500; }
+    #mode-line { position: fixed; top: 60px; left: 16px; margin: 0; font-size: 16px; color: #EADFC9; text-shadow: 0 0 6px var(--halo); max-width: 760px; }
+    #mode-line .sugg { margin-left: 6px; padding: 1px 8px; border: 1px dashed var(--line-strong); border-radius: 999px; font: 12px var(--mono); color: var(--muted); }
+    .legend { position: fixed; left: 12px; bottom: 12px; max-width: 380px; display: grid; gap: 5px; padding: 12px 14px; font: 12px/1.45 var(--mono); color: #E4D8C2; background: var(--glass); border: 1px solid var(--line); border-radius: 14px; }
+    .legend b { color: var(--text); font-weight: 500; }
     .legend .gapkey { color: var(--down); font-style: italic; font-family: var(--sans); }
     .legend .how { color: var(--faint); border-top: 1px solid var(--line); padding-top: 6px; }
     .legend a { color: var(--accent); font: 12px var(--sans); }
-    .legend .toggle { justify-self: end; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--muted); font: 11px var(--sans); cursor: pointer; margin: -4px -4px 0 0; }
+    .legend .toggle { justify-self: end; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--muted); font: 12px var(--mono); cursor: pointer; margin: -4px -4px 0 0; }
     .legend.collapsed { padding: 6px; }
     .legend.collapsed > :not(.toggle) { display: none; }
     .legend.collapsed .toggle { margin: 0; }
-    .years { position: fixed; right: 12px; bottom: 12px; display: grid; gap: 8px; padding: 12px 14px; width: 330px; background: rgba(12, 15, 24, 0.9); border: 1px solid var(--line); border-radius: 14px; font: 12px var(--mono); color: var(--muted); }
+    .years { position: fixed; right: 12px; bottom: 12px; display: grid; gap: 8px; padding: 12px 14px; width: 330px; background: var(--glass); border: 1px solid var(--line); border-radius: 14px; font: 12px var(--mono); color: var(--muted); }
     .years .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .years strong { color: var(--text); font-size: 13px; }
     .play { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); border-radius: 999px; padding: 6px 14px; font: 600 13px var(--sans); cursor: pointer; }
     .play:hover { border-color: var(--accent); }
     .range2 { position: relative; height: 22px; }
     .range2 input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
-    .range2 input::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid #07080d; cursor: pointer; }
-    .range2 input::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid #07080d; cursor: pointer; }
+    .range2 input::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); cursor: pointer; }
+    .range2 input::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); cursor: pointer; }
     .range2 .track { position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--surface-3); }
     .range2 .fill { position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 2px; }
-    #tip { position: fixed; pointer-events: none; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; font-size: 12.5px; max-width: 260px; }
-    #tip .t { font-weight: 700; }
+    #tip { position: fixed; pointer-events: none; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px; max-width: 260px; color: var(--text); }
+    #tip .t { font-family: var(--display); font-weight: 700; font-size: 17px; }
     #tip .s { color: var(--muted); margin-top: 2px; }
     #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font: 14px var(--sans); }
     #err { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
@@ -127,7 +129,8 @@
     } catch (e) { $("loading").remove(); document.body.insertAdjacentHTML("beforeend", `<div id="err">${esc(e.message)}</div>`); throw e; }
     const TYPES = (schema?.types || []).map((t) => t.id).filter((id) => raw.nodes.some((n) => n.type === id));
     const typeInfo = new Map((schema?.types || []).map((t) => [t.id, t]));
-    const colorOf = (t) => typeInfo.get(t)?.color || "#9aa2b2";
+    const SKY_COLORS = { subject: "#8FB3D9", task: "#9CC59A", problem: "#E8B46A", construct: "#D59BB8" };   // sky shades (Observatory Library)
+    const colorOf = (t) => SKY_COLORS[t] || typeInfo.get(t)?.color || "#B8A68A";
     const plural = (t) => typeInfo.get(t)?.plural || t;
     const nodes = raw.nodes.filter((n) => !n.is_placeholder).map((n) => ({ id: String(n.id), label: n.label, type: n.type, papers: n.papers || [], paperCount: (n.papers || []).length }));
     const byId = new Map(nodes.map((n) => [n.id, n]));
@@ -215,8 +218,8 @@
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(2, devicePixelRatio));
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#05060a");
-    scene.fog = new THREE.Fog("#05060a", 420, 760);
+    scene.background = new THREE.Color("#0D0A07");
+    scene.fog = new THREE.Fog("#0D0A07", 420, 760);
     const camera = new THREE.PerspectiveCamera(38, 1, 1, 2000);
     const HOME = { target: new THREE.Vector3(0, 0, 8), pos: new THREE.Vector3(0, 300, 285) };
     camera.position.copy(HOME.pos);
@@ -227,8 +230,8 @@
     controls.minDistance = 90; controls.maxDistance = 620;
     controls.enableDamping = true; controls.dampingFactor = 0.12;
     controls.zoomToCursor = true;
-    scene.add(new THREE.HemisphereLight("#cfd8ec", "#0a0c14", 1.1));
-    const sun = new THREE.DirectionalLight("#ffffff", 1.3); sun.position.set(-160, 260, 120); scene.add(sun);
+    scene.add(new THREE.HemisphereLight("#F2DFC0", "#120C07", 1.1));
+    const sun = new THREE.DirectionalLight("#FFE9C8", 1.3); sun.position.set(-160, 260, 120); scene.add(sun);
 
     const geo = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, NX - 1, NZ - 1);
     geo.rotateX(-Math.PI / 2);
@@ -254,7 +257,7 @@
     function countsNow() { return new Map(nodes.map((n) => [n.id, countIn(n)])); }
     function fullCounts() { return new Map(nodes.map((n) => [n.id, n.paperCount])); }
     function heightAtCell(k, h, mask) { return SEA + mask[k] * (4 + HMAX * Math.min(1, h[k] / refMax)); }
-    const NEUTRAL = new THREE.Color("#5b6478"), HIGH = new THREE.Color("#e9eef8"), SEAC = new THREE.Color("#0a0e18");
+    const NEUTRAL = new THREE.Color("#6B5A44"), HIGH = new THREE.Color("#F4E8D2"), SEAC = new THREE.Color("#120D08");
     const tmpC = new THREE.Color();
     function paint(posMap, mask, regionCell, L) {
       const counts = countsNow();
@@ -296,7 +299,7 @@
     function drawBorders(L) {
       borders.children.slice().forEach((c) => { c.geometry.dispose(); borders.remove(c); });
       return;
-      const mat = new THREE.LineBasicMaterial({ color: "#cfd8ec", transparent: true, opacity: 0.28 });
+      const mat = new THREE.LineBasicMaterial({ color: "#E8C89A", transparent: true, opacity: 0.28 });
       L.groups.forEach((g) => {
         const pts = d3.range(0, 1.0001, 1 / 120).map((t) => {
           const path = g.hull;

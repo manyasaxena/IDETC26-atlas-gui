@@ -20,3 +20,6 @@ data-audit.md
 *.pem
 *.key
 .DS_Store
+# Style inspiration images (mood only, never published)
+design_figma/inspiration.png
+design_figma/inspiration/
