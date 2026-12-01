@@ -2074,6 +2074,7 @@
     .pa-group li { margin: 2px 0; }
     .pa-group a { color: var(--accent); text-underline-offset: 3px; }
     .pa-group .how { color: var(--faint); font-size: 13px; }
+    .land-section > .sub.trend-method { margin-top: -14px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -3922,6 +3923,7 @@
           trends: section("trends", `
             <h2>How has the field changed?${paTag("derived", { what: "Rising, falling and steady (share of papers, first half vs second half)" })}</h2>
             <p class="sub">Each concept's share of papers in the first half of the years you pick, compared with the second half.</p>
+            <p class="sub trend-method">How rising and falling are measured: by each concept’s share of papers, not by raw paper counts as in the IDETC 2026 paper (§5.1), so a single concept can come out differently.</p>
             <div class="trend-controls">
               <div class="trend-sort" role="group" aria-label="Sort concepts">
                 ${["rising", "falling", "steady"].map((k) => `<button type="button" data-trend-sort="${k}" class="${state.trendSort === k ? "on" : ""}" aria-pressed="${state.trendSort === k}">${cap(k)}</button>`).join("")}
