@@ -41,7 +41,7 @@
   // files: { groups: map_groups.json, suggested: suggested_groups.json }, typeOrder: ["subject", ...], typeLabel(t)
   function build({ nodes, links, files, typeOrder, typeLabel }) {
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    const byLabel = new Map(nodes.map((n) => [`${n.type}|${n.label}`, n]));
+    const byLabel = new Map(nodes.map((n) => [`${n.type}|${n.dataLabel || n.label}`, n]));
     const r = d3.scaleSqrt().domain([0, d3.max(nodes, (n) => n.paperCount) || 1]).range([3.5, 26]);
     const radius = (n) => r(n.paperCount);
     const keep = (ids) => ids.filter((id) => byId.has(id));

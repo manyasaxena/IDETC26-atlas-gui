@@ -2131,7 +2131,7 @@
             <button type="button" class="vc-btn" data-map-zoom="fit">Fit</button>
           </div>
           <div class="map-legend" id="map-legend"></div>
-          <div class="map-mini-wrap"><svg id="map-mini" class="map-mini" aria-label="Minimap: where you are"></svg><a class="map-terrain" href="terrain-v2.html">Try the terrain view (experimental) →</a><span class="pa-tag derived" tabindex="0" data-note="The terrain view: Added by Claude for this prototype. Uses the paper's data, but this view isn't in the IDETC 2026 paper.">Claude addition · new view</span></div>
+          <div class="map-mini-wrap"><svg id="map-mini" class="map-mini" aria-label="Minimap: where you are"></svg><a class="map-terrain" href="terrain-v2.html">Try the terrain view (new view) →</a><span class="pa-tag derived" tabindex="0" data-note="The terrain view: Added by Claude for this prototype. Uses the paper's data, but this view isn't in the IDETC 2026 paper.">Claude addition · new view</span></div>
         </div>
       </section>
 
@@ -2195,7 +2195,8 @@
       <dl class="scope-list">
         <div><dt>Source</dt><dd>Papers from the ASME IDETC Design Theory and Methodology (DTM) conference, 1989–2025. The 1992 and 2016 proceedings aren’t included.</dd></div>
         <div><dt>Scope</dt><dd><strong>601 empirical papers</strong> out of 1,548: studies where someone performs a design task that’s observed or measured.</dd></div>
-        <div><dt>Not included (yet)</dt><dd>Journals like the Journal of Mechanical Design or Design Science, and non-empirical papers. This is a first step, described in the IDETC 2026 paper.</dd></div>
+        <div><dt>Not included</dt><dd>Journals like the Journal of Mechanical Design or Design Science, and non-empirical papers.</dd></div>
+        <div><dt>Links</dt><dd>1,959 extracted links → 1,942 concept pairs (some pairs were extracted under two link types) → 1,815 shown (links between two concepts of the same type are hidden).</dd></div>
         <div><dt>How it was built</dt><dd>Concepts were extracted by an AI pipeline, and paper summaries are AI-written from abstracts, so check important details in the original paper.</dd></div>
       </dl>
       <section class="pa-section" id="pa-section" aria-labelledby="pa-title"></section>
@@ -2261,9 +2262,13 @@
       }
 
       // ---------- Prepare data ----------
+      // Two concept names are shown as the IDETC 2026 paper writes them. dataLabel keeps the name in the data
+      // (the suggested topic families list members by that name).
+      const PAPER_NAMES = { "Large Language Model": "Large Language Models", "Computational Design System": "Computational Design Systems" };
       const nodes = raw.nodes.map((n) => ({
         id: String(n.id),
-        label: n.label,
+        label: PAPER_NAMES[n.label] || n.label,
+        dataLabel: n.label,
         type: n.type,
         description: (n.description || "").trim(),
         papers: n.papers || [],
@@ -3791,7 +3796,7 @@
           </section>`;
         view.innerHTML = `<div class="explainer">
           ${step("what", 1, "What is Atlas?", `
-            <p class="ex-lead">A map of ${PIPELINE.years} years of design research: <strong>${PIPELINE.empirical} studies</strong> from the ASME IDETC Design Theory and Methodology (DTM) conference, ${Y0}–${Y1}.</p>
+            <p class="ex-lead">A map of ${PIPELINE.years} years of design research: <strong>${PIPELINE.empirical} papers</strong> from the ASME IDETC Design Theory and Methodology (DTM) conference, ${Y0}–${Y1}.</p>
             <p>DTM is an engineering design research conference. It is part of ASME, the American Society of Mechanical Engineers.</p>
             <figure class="ex-fig">${yearStrip(false)}<figcaption>Studies in the Atlas, per year</figcaption></figure>
             <p class="ex-scroll" aria-hidden="true">Scroll to continue ↓</p>`)}
@@ -6007,7 +6012,7 @@
 
       function mapAtlas() {
         if (mapView.atlas) return mapView.atlas;
-        const mapNodes = nodes.filter((n) => !isPlaceholder(n)).map((n) => ({ id: n.id, label: n.label, type: n.type, paperCount: n.paperCount }));
+        const mapNodes = nodes.filter((n) => !isPlaceholder(n)).map((n) => ({ id: n.id, label: n.label, dataLabel: n.dataLabel, type: n.type, paperCount: n.paperCount }));
         const ok = new Set(mapNodes.map((n) => n.id));
         const mapLinks = links.filter((l) => ok.has(l.a) && ok.has(l.b)).map((l) => ({ a: l.a, b: l.b, shared: l.shared }));
         mapView.links = mapLinks;

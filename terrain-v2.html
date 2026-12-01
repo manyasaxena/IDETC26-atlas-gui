@@ -95,7 +95,7 @@
   <div id="labels" aria-hidden="true"></div>
   <header>
     <a class="pill" id="back" href="redesign-v2.html#/map">← Atlas map</a>
-    <span class="title">Terrain<em>experimental</em></span>
+    <span class="title">Terrain<em>new view</em></span>
     <span class="pa-tag derived" tabindex="0" title="Added by Claude for this prototype. Uses the paper's data, but this view isn't in the IDETC 2026 paper.">Claude addition · new view</span>
     <div class="modes" role="group" aria-label="Group by"><span class="ml">Group by</span><span id="modes"></span></div>
     <div class="spacer"></div>
@@ -135,7 +135,9 @@
     const SKY_COLORS = { subject: "#8FB3D9", task: "#9CC59A", problem: "#E8B46A", construct: "#D59BB8" };   // sky shades (Observatory Library)
     const colorOf = (t) => SKY_COLORS[t] || typeInfo.get(t)?.color || "#B8A68A";
     const plural = (t) => typeInfo.get(t)?.plural || t;
-    const nodes = raw.nodes.filter((n) => !n.is_placeholder).map((n) => ({ id: String(n.id), label: n.label, type: n.type, papers: n.papers || [], paperCount: (n.papers || []).length }));
+    // Shown as the IDETC 2026 paper writes them; dataLabel keeps the data's name for the topic families.
+    const PAPER_NAMES = { "Large Language Model": "Large Language Models", "Computational Design System": "Computational Design Systems" };
+    const nodes = raw.nodes.filter((n) => !n.is_placeholder).map((n) => ({ id: String(n.id), label: PAPER_NAMES[n.label] || n.label, dataLabel: n.label, type: n.type, papers: n.papers || [], paperCount: (n.papers || []).length }));
     const byId = new Map(nodes.map((n) => [n.id, n]));
     const pairs = new Map();
     raw.edges.forEach((e) => {
