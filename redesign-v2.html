@@ -2265,7 +2265,7 @@
       // Two concept names are shown as the IDETC 2026 paper writes them. dataLabel keeps the name in the data
       // (the suggested topic families list members by that name).
       const PAPER_NAMES = { "Large Language Model": "Large Language Models", "Computational Design System": "Computational Design Systems" };
-      const nodes = raw.nodes.map((n) => ({
+      const allNodes = raw.nodes.map((n) => ({
         id: String(n.id),
         label: PAPER_NAMES[n.label] || n.label,
         dataLabel: n.label,
@@ -2276,6 +2276,9 @@
         firstYear: Number(n.first_year) || null,
         placeholder: n.is_placeholder === true
       }));
+      // Placeholder concepts ("no design object", "multi-phase design process") are left out everywhere: the
+      // network, search, concept pages, paper chips and counts. The paper excludes them from all figures.
+      const nodes = allNodes.filter((n) => !n.placeholder && !["no design object", "multi-phase design process"].includes(n.label.toLowerCase()));
       const byId = new Map(nodes.map((n) => [n.id, n]));
 
       // ---------- Type registry ----------
@@ -3502,7 +3505,7 @@
         if (!is3d || state.view !== "field") return;
         if (!net.scene) {
           const note = $("net-note");
-          note.textContent = "Placing 228 stars…";
+          note.textContent = `Placing ${nodes.length} stars…`;
           note.hidden = false;
           try {
             net.loading = net.loading || buildNet3D();
@@ -3538,7 +3541,7 @@
       // The label list is a fallback for data without the flag.
       const PLACEHOLDER_LABELS = new Set(["no design object", "multi-phase design process"]);
       const isPlaceholder = (n) => n.placeholder || PLACEHOLDER_LABELS.has(n.label.toLowerCase());
-      const placeholders = nodes.filter(isPlaceholder);
+      const placeholders = allNodes.filter(isPlaceholder);
       const placeholderNote = () => (placeholders.length
         ? `<p class="land-note">Not shown: ${listJoin(placeholders.map((n) => `“${esc(n.label)}”`))}. These are placeholders from the extraction, not real concepts, and the paper leaves them out too.</p>`
         : "");
