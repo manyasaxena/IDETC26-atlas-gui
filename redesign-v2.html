@@ -2039,9 +2039,9 @@
     }
 
     /* ================= Paper alignment =================
-       Tags for what goes beyond the IDETC 2026 paper, and the "Show only what's in the paper" switch.
-       "Beyond the paper" (solid, blue) = a new view or calculation on the paper's graph.
-       "Experimental data" (dashed, rust) = data made for this prototype (AI-extracted or generated).
+       Tags for what Claude added beyond the IDETC 2026 paper, and the "Hide Claude additions" switch.
+       "Claude addition · new view" (solid, blue) = a new view or calculation on the paper's graph.
+       "Claude addition · extracted data" (dashed, rust) = data made for this prototype (extracted by Claude).
        body.paper-only hides everything marked .pa-exp. */
     :root { --pa-d: #A9C8E8; --pa-d-bg: rgba(143, 179, 217, 0.14); --pa-x: #F2B08C; --pa-x-bg: rgba(242, 176, 140, 0.12); }
     #landing-view, .net-side, #concept-view > .left, #concept-view > .right, .modal, .tour-pop, .gr-pop {
@@ -2090,7 +2090,7 @@
         <button type="button" class="top-link" id="map-link" data-go="#/map">Map</button>
         <button type="button" class="top-link" id="insights-link" data-go="#/insights" data-tour="insights-link">Explore insights</button>
       </nav>
-      <button type="button" class="pa-status" id="pa-status" data-scope="1" hidden title="Experimental data is hidden. Click to change.">Paper only</button>
+      <button type="button" class="pa-status" id="pa-status" data-scope="1" hidden title="Claude additions are hidden. Click to change.">Claude additions hidden</button>
       <button id="help-btn" type="button" title="Help, glossary and walkthrough" aria-label="Open help" data-tour="help">?</button>
     </header>
     <div class="trail-bar" id="trail-bar" hidden aria-label="Recently visited" data-tour="trail"></div>
@@ -2131,7 +2131,7 @@
             <button type="button" class="vc-btn" data-map-zoom="fit">Fit</button>
           </div>
           <div class="map-legend" id="map-legend"></div>
-          <div class="map-mini-wrap"><svg id="map-mini" class="map-mini" aria-label="Minimap: where you are"></svg><a class="map-terrain" href="terrain-v2.html">Try the terrain view (experimental) →</a><span class="pa-tag derived" tabindex="0" data-note="The terrain view: A new way of viewing the paper's data. Not described in the IDETC 2026 paper.">Beyond the paper</span></div>
+          <div class="map-mini-wrap"><svg id="map-mini" class="map-mini" aria-label="Minimap: where you are"></svg><a class="map-terrain" href="terrain-v2.html">Try the terrain view (experimental) →</a><span class="pa-tag derived" tabindex="0" data-note="The terrain view: Added by Claude for this prototype. Uses the paper's data, but this view isn't in the IDETC 2026 paper.">Claude addition · new view</span></div>
         </div>
       </section>
 
@@ -2175,9 +2175,9 @@
           <button type="button" class="switch" id="gr-toggle" role="switch" aria-checked="true" aria-label="Concept page guide"></button>
           <span class="state" id="gr-toggle-state">On</span>
         </span>
-        <span class="gr-toggle" title="On: experimental data made for this prototype is hidden, so only what the IDETC 2026 paper describes (and new views of its data) is shown.">
-          Show only what’s in the paper
-          <button type="button" class="switch" data-pa-switch role="switch" aria-checked="false" aria-label="Show only what’s in the paper"></button>
+        <span class="gr-toggle" title="On: everything Claude added for this prototype is hidden, so only what the IDETC 2026 paper describes is shown.">
+          Hide Claude additions
+          <button type="button" class="switch" data-pa-switch role="switch" aria-checked="false" aria-label="Hide Claude additions"></button>
           <span class="state" data-pa-state>Off</span>
         </span>
       </div>
@@ -2510,18 +2510,18 @@
 
       // ---------- Paper alignment: what goes beyond the IDETC 2026 paper ----------
       // "derived": a new way of showing or calculating from the paper's graph. "exp": data made for this prototype.
-      // Experimental tags (and the parts they mark, via .pa-exp) are hidden by "Show only what's in the paper",
+      // Extracted-data tags (and the parts they mark, via .pa-exp) are hidden by "Hide Claude additions",
       // unless keep is set. what = a short name of the part, put in front of the note; note replaces the standard one.
       const PA_NOTES = {
-        derived: "A new way of viewing the paper's data. Not described in the IDETC 2026 paper.",
-        exp: "Extracted by AI from the papers for this prototype. Not part of the IDETC 2026 paper's dataset. Check details in the original paper."
+        derived: "Added by Claude for this prototype. Uses the paper's data, but this view isn't in the IDETC 2026 paper.",
+        exp: "Extracted by Claude from the paper PDFs for this prototype. Not part of the IDETC 2026 paper's dataset. Check details in the original paper."
       };
-      const PA_LABELS = { derived: "Beyond the paper", exp: "Experimental data" };
+      const PA_LABELS = { derived: "Claude addition · new view", exp: "Claude addition · extracted data" };
       const paTag = (kind, { what = "", note = "", keep = false, block = false } = {}) => {
         const text = `${what ? `${what}: ` : ""}${note || PA_NOTES[kind]}`;
         return `<span class="pa-tag ${kind}${block ? " block" : ""}${kind === "exp" && !keep ? " pa-exp" : ""}" tabindex="0" data-note="${esc(text)}">${PA_LABELS[kind]}</span>`;
       };
-      const PA_LOOKUP_NOTE = "Made for this prototype: the citation, the Google Scholar link, and 28 corrected DOIs (the other DOIs come with the Atlas data). Not described in the IDETC 2026 paper. Check details in the original paper.";
+      const PA_LOOKUP_NOTE = "Added by Claude for this prototype: the citation, the Google Scholar link, and 28 corrected DOIs (the other DOIs come with the Atlas data). Not described in the IDETC 2026 paper. Check details in the original paper.";
       const PA_FLAG_NOTE = "Hiding these links is a choice made for this prototype. The IDETC 2026 paper describes only links between different types; it doesn't mention same-type links in the data.";
 
       // Most titles in the data are in all caps; those get title case, everything else is left alone.
@@ -2816,7 +2816,7 @@
       document.addEventListener("click", (event) => { if (event.target.closest("[data-scope]")) openScope(); });
       $("scope-close").addEventListener("click", () => { scopeBox.hidden = true; });
 
-      // ---------- Paper alignment: "In the paper vs. experimental" and "Show only what's in the paper" ----------
+      // ---------- Paper alignment: "In the paper vs. Claude additions" and "Hide Claude additions" ----------
       // On: everything marked .pa-exp is hidden, the Method and Study size filters are cleared, and the Map leaves
       // Topic families. ?paper=1 (or 0) in the address sets it; otherwise the last choice is remembered.
       const PA_KEY = "atlas-paper-only";
@@ -2854,11 +2854,11 @@
         const fxPage = fx ? conceptHash(fx.id) : null;
         const li = (what, where) => `<li>${what} <span class="how">· ${where}</span></li>`;
         $("pa-section").innerHTML = `
-          <h3 id="pa-title">In the paper vs. experimental</h3>
+          <h3 id="pa-title">In the paper vs. Claude additions</h3>
           <p>The Atlas follows the IDETC 2026 paper (Ballestas and Goucher-Lambert). Some parts go further. They’re tagged where they appear. Hover a tag for a short note.</p>
           <span class="gr-toggle">
-            Show only what’s in the paper
-            <button type="button" class="switch" data-pa-switch role="switch" aria-checked="${paperOnly}" aria-label="Show only what’s in the paper"></button>
+            Hide Claude additions
+            <button type="button" class="switch" data-pa-switch role="switch" aria-checked="${paperOnly}" aria-label="Hide Claude additions"></button>
             <span class="state" data-pa-state>${paperOnly ? "On" : "Off"}</span>
           </span>
           <div class="pa-group">
@@ -5057,7 +5057,7 @@
         if (!c) return "";
         const html = esc(c.text).replace(/\[([^\]]+)\]\((\d+)\)/g, (m, label, id) => (paperById.has(Number(id))
           ? `<span role="button" tabindex="0" class="ref plain" data-action="paper" data-id="${id}">${label}</span>` : label));
-        return `<div class="detail-card connected pa-exp"><p class="eyebrow" style="margin-top:0">How they're connected${paTag("exp", { what: "“How they're connected” (AI-written from the study details)" })}</p><p class="conn-text">${html}</p><p class="study-note">Summarized by AI from the papers${rangeActive() || F().pinned || studyFilterActive() ? ", using all shared papers" : ""}.</p></div>`;
+        return `<div class="detail-card connected pa-exp"><p class="eyebrow" style="margin-top:0">How they're connected${paTag("exp", { what: "“How they're connected” (written by Claude from the study details)" })}</p><p class="conn-text">${html}</p><p class="study-note">Summarized by AI from the papers${rangeActive() || F().pinned || studyFilterActive() ? ", using all shared papers" : ""}.</p></div>`;
       }
       // One shared paper as a small study card: who, task, measured, finding.
       function studyMiniCard(p) {
@@ -6022,7 +6022,7 @@
       function showMap(mode) {
         if (mode && modeOk(mode)) mapView.mode = mode;
         if (!modeOk(mapView.mode)) mapView.mode = "type";
-        // "Show only what's in the paper" hides Topic families (AI-suggested groups).
+        // "Hide Claude additions" hides Topic families (groups suggested by Claude).
         if (paperOnly && mapView.mode === "families") mapView.mode = "type";
         try { localStorage.setItem(MAP_MODE_KEY, mapView.mode); } catch {}
         state.view = "map";
@@ -6046,7 +6046,7 @@
         $("map-modes").innerHTML = AtlasMap.MODES.map((x) => `<button type="button" data-map-mode="${x.key}" class="${x.key === mapView.mode ? "on" : ""}${x.key === "families" ? " pa-exp" : ""}" aria-pressed="${x.key === mapView.mode}" ${modeOk(x.key) ? "" : "disabled title=\"Grouping file missing\""}>${esc(x.label)}</button>`).join("");
         $("map-line").innerHTML = `${esc(m.line)}${mapView.mode === "families" ? ` <span class="sugg">Suggested groups</span>` : ""}`
           + paTag("derived", { what: "The Map view and its groupings" })
-          + (mapView.mode === "families" ? paTag("exp", { what: "Topic families", note: "Groups suggested by AI for this prototype. Not part of the IDETC 2026 paper's dataset or ontology." }) : "");
+          + (mapView.mode === "families" ? paTag("exp", { what: "Topic families", note: "Groups suggested by Claude for this prototype. Not part of the IDETC 2026 paper's dataset or ontology." }) : "");
         $("map-legend").innerHTML = `
           <button type="button" class="ml-toggle" data-legend-toggle aria-expanded="true">Hide legend</button>
           <div>${mapWord(MAP_WORDS.dot)} · ${mapWord(MAP_WORDS.color)} · ${mapWord(MAP_WORDS.size)}</div>
