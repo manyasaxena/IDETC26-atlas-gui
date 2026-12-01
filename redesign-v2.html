@@ -2074,6 +2074,7 @@
     .pa-group li { margin: 2px 0; }
     .pa-group a { color: var(--accent); text-underline-offset: 3px; }
     .pa-group .how { color: var(--faint); font-size: 13px; }
+    .pa-counts { margin: -4px 0 12px; color: var(--soft); font: 13px/1.45 var(--mono); }
     .land-section > .sub.trend-method { margin-top: -14px; font-size: 14px; }
   </style>
 </head>
@@ -2391,6 +2392,8 @@
         const have = new Set(link.papers.map((p) => p.paper_id));
         (e.papers || []).forEach((p) => { if (!have.has(p.paper_id)) { have.add(p.paper_id); link.papers.push(p); } });
         link.shared = link.papers.length;
+        // The paper's own count for the pair (§4.1, §5): papers that include both concepts, from the data's cooccurrence_papers.
+        link.cooc = Math.max(link.cooc || 0, Number(e.cooccurrence_papers) || 0);
         linkByPair.set(key, link);
       });
       // Links are meant to join two different types. The data's same-type links (two constructs, or two tasks) came
@@ -5028,6 +5031,7 @@
             ${n
               ? `<p class="sentence">${esc(cap(connectionSentence(center, neighbor, n)))}${range}.</p>`
               : `<p class="sentence">No shared papers ${scopeActive() && !rangeActive() ? "that match your filters" : `in ${rangeText()}`}.</p>`}
+            ${link.cooc ? `<p class="pa-counts">${plural(link.cooc, "paper")} include both (as counted in the paper) · ${link.shared} where this link was extracted${scopeActive() ? " · all years, before filters" : ""}</p>` : ""}
             <div class="btn-row">
               <button type="button" class="btn" data-action="open-concept" data-id="${esc(neighbor.id)}">Open ${esc(cap(neighbor.label))} →</button>
             </div>
