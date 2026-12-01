@@ -2037,6 +2037,43 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
+
+    /* ================= Paper alignment =================
+       Tags for what goes beyond the IDETC 2026 paper, and the "Show only what's in the paper" switch.
+       "Beyond the paper" (solid, blue) = a new view or calculation on the paper's graph.
+       "Experimental data" (dashed, rust) = data made for this prototype (AI-extracted or generated).
+       body.paper-only hides everything marked .pa-exp. */
+    :root { --pa-d: #A9C8E8; --pa-d-bg: rgba(143, 179, 217, 0.14); --pa-x: #F2B08C; --pa-x-bg: rgba(242, 176, 140, 0.12); }
+    #landing-view, .net-side, #concept-view > .left, #concept-view > .right, .modal, .tour-pop, .gr-pop {
+      --pa-d: #1F4466; --pa-d-bg: rgba(31, 68, 102, 0.12); --pa-x: #74260C; --pa-x-bg: rgba(116, 38, 12, 0.1);
+    }
+    .pa-tag {
+      display: inline-block; margin: 0 0 0 8px; padding: 0 7px; border: 1px solid; border-radius: 999px;
+      font: 600 10px/16px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+      vertical-align: 2px; cursor: help;
+    }
+    .pa-tag.derived { color: var(--pa-d); border-color: var(--pa-d); background: var(--pa-d-bg); }
+    .pa-tag.exp { color: var(--pa-x); border-color: var(--pa-x); border-style: dashed; background: var(--pa-x-bg); }
+    .pa-tag:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    .pa-tag.block { display: table; margin: 0 0 8px; justify-self: start; width: max-content; }
+    .g-row .k .pa-tag.exp { text-transform: uppercase; letter-spacing: 0.06em; color: var(--pa-x); }
+    body.paper-only .pa-exp { display: none !important; }
+    .pa-status {
+      border: 1px solid var(--lamp); border-radius: 999px; background: var(--sel-bg); color: var(--sel-text);
+      padding: 4px 11px; font: 600 12px var(--mono); letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; margin-right: 8px;
+    }
+    .pa-status[hidden] { display: none; }
+    .pa-section { margin-top: 18px; padding-top: 14px; border-top: 3px double var(--line-strong); }
+    .pa-section h3 { margin: 0 0 6px; font: 600 22px/1.2 var(--display); }
+    .pa-section > p { margin: 0 0 10px; color: var(--soft); font-size: 15px; line-height: 1.5; }
+    .pa-section .gr-toggle { margin: 2px 0 12px; font-size: 14px; color: var(--text); }
+    .pa-group { background: var(--surface-2); border-radius: var(--r-md); padding: 12px 14px; margin-bottom: 8px; }
+    .pa-group h4 { margin: 0 0 6px; font: 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .pa-group h4 .pa-tag { margin: 0; }
+    .pa-group ul { margin: 0; padding-left: 18px; color: var(--soft); font-size: 15px; line-height: 1.5; }
+    .pa-group li { margin: 2px 0; }
+    .pa-group a { color: var(--accent); text-underline-offset: 3px; }
+    .pa-group .how { color: var(--faint); font-size: 13px; }
   </style>
 </head>
 <body>
@@ -2053,6 +2090,7 @@
         <button type="button" class="top-link" id="map-link" data-go="#/map">Map</button>
         <button type="button" class="top-link" id="insights-link" data-go="#/insights" data-tour="insights-link">Explore insights</button>
       </nav>
+      <button type="button" class="pa-status" id="pa-status" data-scope="1" hidden title="Experimental data is hidden. Click to change.">Paper only</button>
       <button id="help-btn" type="button" title="Help, glossary and walkthrough" aria-label="Open help" data-tour="help">?</button>
     </header>
     <div class="trail-bar" id="trail-bar" hidden aria-label="Recently visited" data-tour="trail"></div>
@@ -2093,7 +2131,7 @@
             <button type="button" class="vc-btn" data-map-zoom="fit">Fit</button>
           </div>
           <div class="map-legend" id="map-legend"></div>
-          <div class="map-mini-wrap"><svg id="map-mini" class="map-mini" aria-label="Minimap: where you are"></svg><a class="map-terrain" href="terrain-v2.html">Try the terrain view (experimental) →</a></div>
+          <div class="map-mini-wrap"><svg id="map-mini" class="map-mini" aria-label="Minimap: where you are"></svg><a class="map-terrain" href="terrain-v2.html">Try the terrain view (experimental) →</a><span class="pa-tag derived" tabindex="0" data-note="The terrain view: A new way of viewing the paper's data. Not described in the IDETC 2026 paper.">Beyond the paper</span></div>
         </div>
       </section>
 
@@ -2137,6 +2175,11 @@
           <button type="button" class="switch" id="gr-toggle" role="switch" aria-checked="true" aria-label="Concept page guide"></button>
           <span class="state" id="gr-toggle-state">On</span>
         </span>
+        <span class="gr-toggle" title="On: experimental data made for this prototype is hidden, so only what the IDETC 2026 paper describes (and new views of its data) is shown.">
+          Show only what’s in the paper
+          <button type="button" class="switch" data-pa-switch role="switch" aria-checked="false" aria-label="Show only what’s in the paper"></button>
+          <span class="state" data-pa-state>Off</span>
+        </span>
       </div>
       <div id="glossary-body"></div>
     </div>
@@ -2155,6 +2198,7 @@
         <div><dt>Not included (yet)</dt><dd>Journals like the Journal of Mechanical Design or Design Science, and non-empirical papers. This is a first step, described in the IDETC 2026 paper.</dd></div>
         <div><dt>How it was built</dt><dd>Concepts were extracted by an AI pipeline, and paper summaries are AI-written from abstracts, so check important details in the original paper.</dd></div>
       </dl>
+      <section class="pa-section" id="pa-section" aria-labelledby="pa-title"></section>
     </div>
   </div>
 
@@ -2464,6 +2508,22 @@
       const typeWord = (type) => (typeOf(type)?.label || type).toLowerCase();
       const dot = (type) => `<span class="dot" style="--dc-sky:${colorOf(type)};--dc-ink:${inkOf(type)}"></span>`;
 
+      // ---------- Paper alignment: what goes beyond the IDETC 2026 paper ----------
+      // "derived": a new way of showing or calculating from the paper's graph. "exp": data made for this prototype.
+      // Experimental tags (and the parts they mark, via .pa-exp) are hidden by "Show only what's in the paper",
+      // unless keep is set. what = a short name of the part, put in front of the note; note replaces the standard one.
+      const PA_NOTES = {
+        derived: "A new way of viewing the paper's data. Not described in the IDETC 2026 paper.",
+        exp: "Extracted by AI from the papers for this prototype. Not part of the IDETC 2026 paper's dataset. Check details in the original paper."
+      };
+      const PA_LABELS = { derived: "Beyond the paper", exp: "Experimental data" };
+      const paTag = (kind, { what = "", note = "", keep = false, block = false } = {}) => {
+        const text = `${what ? `${what}: ` : ""}${note || PA_NOTES[kind]}`;
+        return `<span class="pa-tag ${kind}${block ? " block" : ""}${kind === "exp" && !keep ? " pa-exp" : ""}" tabindex="0" data-note="${esc(text)}">${PA_LABELS[kind]}</span>`;
+      };
+      const PA_LOOKUP_NOTE = "Made for this prototype: the citation, the Google Scholar link, and 28 corrected DOIs (the other DOIs come with the Atlas data). Not described in the IDETC 2026 paper. Check details in the original paper.";
+      const PA_FLAG_NOTE = "Hiding these links is a choice made for this prototype. The IDETC 2026 paper describes only links between different types; it doesn't mention same-type links in the data.";
+
       // Most titles in the data are in all caps; those get title case, everything else is left alone.
       const SMALL_WORDS = new Set("a an and as at but by for from in into nor of on onto or per than the to via vs with within without".split(" "));
       const ACRONYMS = new Map("AI CAD CAE CFD DDC EEG ECG FEA FMEA FMRI FNIRS GPT HCI HRV IOT LLM ML NASA NLP PSS QFD STEM TRIZ UI UX VR AR XR MBSE AHP AUT II III IV".split(" ").map((w) => [w, w]));
@@ -2755,6 +2815,98 @@
       const openScope = () => { glossary.hidden = true; scopeBox.hidden = false; $("scope-close").focus(); };
       document.addEventListener("click", (event) => { if (event.target.closest("[data-scope]")) openScope(); });
       $("scope-close").addEventListener("click", () => { scopeBox.hidden = true; });
+
+      // ---------- Paper alignment: "In the paper vs. experimental" and "Show only what's in the paper" ----------
+      // On: everything marked .pa-exp is hidden, the Method and Study size filters are cleared, and the Map leaves
+      // Topic families. ?paper=1 (or 0) in the address sets it; otherwise the last choice is remembered.
+      const PA_KEY = "atlas-paper-only";
+      let paperOnly = (() => {
+        const q = new URLSearchParams(location.search).get("paper");
+        if (q === "1" || q === "0") return q === "1";
+        try { return localStorage.getItem(PA_KEY) === "1"; } catch { return false; }
+      })();
+      function showPaperOnly() {
+        document.body.classList.toggle("paper-only", paperOnly);
+        $("pa-status").hidden = !paperOnly;
+        document.querySelectorAll("[data-pa-switch]").forEach((b) => b.setAttribute("aria-checked", String(paperOnly)));
+        document.querySelectorAll("[data-pa-state]").forEach((s) => { s.textContent = paperOnly ? "On" : "Off"; });
+      }
+      function setPaperOnly(on) {
+        paperOnly = on;
+        try { localStorage.setItem(PA_KEY, on ? "1" : "0"); } catch {}
+        if (on) Object.values(FILTERS).forEach((f) => { f.methods = null; f.sizes = null; });
+        showPaperOnly();
+        if (state.view === "map") { if (on && mapView.mode === "families") navigate("#/map/type"); else renderMapHead(); }
+        applyFilters();
+      }
+      document.addEventListener("click", (event) => { if (event.target.closest("[data-pa-switch]")) setPaperOnly(!paperOnly); });
+
+      // Example pages to link to: concept generation, its connection with cognitive fixation, and a shared paper.
+      function renderPaSection() {
+        const find = (label) => nodes.find((n) => n.label.toLowerCase() === label);
+        const cg = find("concept generation task"), fx = find("cognitive fixation");
+        const pair = cg && fx && linkByPair.get(pairKey(cg.id, fx.id));
+        const paper = pair && pair.papers.slice().sort((a, b) => b.year - a.year).find((p) => studyOf(p) && detailOf(p)?.summary);
+        const go = (hash, text) => (hash ? `<a href="${esc(hash)}">${esc(text)}</a>` : esc(text));
+        const concept = cg ? conceptHash(cg.id) : null;
+        const conn = pair ? conceptHash(cg.id, fx.id) : null;
+        const paperPage = paper ? conceptHash(cg.id, null, paper.paper_id) : null;
+        const fxPage = fx ? conceptHash(fx.id) : null;
+        const li = (what, where) => `<li>${what} <span class="how">· ${where}</span></li>`;
+        $("pa-section").innerHTML = `
+          <h3 id="pa-title">In the paper vs. experimental</h3>
+          <p>The Atlas follows the IDETC 2026 paper (Ballestas and Goucher-Lambert). Some parts go further. They’re tagged where they appear. Hover a tag for a short note.</p>
+          <span class="gr-toggle">
+            Show only what’s in the paper
+            <button type="button" class="switch" data-pa-switch role="switch" aria-checked="${paperOnly}" aria-label="Show only what’s in the paper"></button>
+            <span class="state" data-pa-state>${paperOnly ? "On" : "Off"}</span>
+          </span>
+          <div class="pa-group">
+            <h4>In the paper <span class="how" style="text-transform:none;letter-spacing:0">· no tag</span></h4>
+            <ul>
+              ${li("The four concept types and their working definitions", go("#/overview/parts", "Home, step 2"))}
+              ${li(`${PIPELINE.corpus.toLocaleString()} papers, ${PIPELINE.empirical} empirical; mentions grouped into ${listJoin(["subject", "task", "problem", "construct"].filter((t) => typeById.has(t)).map((t) => `${PIPELINE.nodes[t]} ${typeOf(t).plural.toLowerCase()}`))}`, go("#/overview/built", "Home, step 3"))}
+              ${li("Links weighted by the number of shared papers; each concept’s paper count and description", go(concept, "a concept page"))}
+              ${li("Change over time: papers per year for each concept", go(concept, "a concept page, left"))}
+              ${li("Placeholders left out; the 1992 and 2016 proceedings missing", go("#/overview/scope", "Home, steps 3 and 5"))}
+              ${li("The papers behind each concept and connection", go(conn, "Papers tab"))}
+            </ul>
+          </div>
+          <div class="pa-group">
+            <h4>${paTag("derived")} New views of the paper’s data</h4>
+            <ul>
+              ${li("The network view and its layout", go("#/", "Network"))}
+              ${li("Map groupings (Type, Studied together, Similar meaning) and the terrain", go("#/map/together", "Map"))}
+              ${li("Rings and “% overlap”; Compare two", go(concept, "a concept page"))}
+              ${li("“At a glance” shares; “When they met” timeline and trend", go(conn, "a connection"))}
+              ${li("Rising, falling and steady trends", go("#/insights", "Explore insights"))}
+              ${li("The study planner, including “Less common” gaps", `<a href="#/insights" data-home="plan">Explore insights</a>`)}
+              ${li("Narrowing to papers with every chosen concept; possible gaps", go("#/", "Network filters"))}
+              ${li("Related papers; “studies match this exact setup”", go(paperPage, "a paper") + ", " + go("#/overview/parts", "Home"))}
+            </ul>
+          </div>
+          <div class="pa-group">
+            <h4>${paTag("exp", { keep: true })} Data made for this prototype <span class="how" style="text-transform:none;letter-spacing:0">· hidden by the switch</span></h4>
+            <ul>
+              ${li("Study at a glance: who, participants, task, design problem and prompt, measured, method, finding", go(paperPage, "a paper"))}
+              ${li("Study cards and the Method row on connections", go(conn, "a connection"))}
+              ${li("“How they’re connected” summaries", go(conn, "a connection"))}
+              ${li("Method and Study size filters", go("#/", "Network filters"))}
+              ${li("AI-written paper summaries", go(paperPage, "a paper"))}
+              ${li("Citation, DOI link and “Find other versions”", go(paperPage, "a paper"))}
+              ${li("Topic families (AI-suggested groups)", go("#/map/families", "Map"))}
+              ${li("Hidden same-type links (stays visible, tagged)", go(fxPage, "Cognitive fixation, Connections tab"))}
+            </ul>
+          </div>`;
+      }
+      renderPaSection();
+      // Following a link in the section closes the note so the page it opens is visible.
+      $("pa-section").addEventListener("click", (event) => {
+        const a = event.target.closest("a[href^='#']");
+        if (!a) return;
+        scopeBox.hidden = true;
+        if (a.dataset.home) { event.preventDefault(); homeAction(a.dataset.home); }
+      });
       scopeBox.addEventListener("click", (event) => { if (event.target === scopeBox) scopeBox.hidden = true; });
       const glossary = $("glossary");
       $("help-btn").addEventListener("click", () => { glossary.hidden = false; });
@@ -2850,6 +3002,7 @@
       }
 
       $("field-legend").innerHTML = `
+        ${paTag("derived", { what: "The network view and its layout", block: true })}
         ${shownTypeTree.filter((t) => !t.parentId).map((t) => `<div class="row">${dot(t.id)}${esc(t.plural)} (${t.total})</div>`).join("")}
         <div class="hint">${mapWord(MAP_WORDS.dot)} · ${mapWord(MAP_WORDS.size)} · ${mapWord(MAP_WORDS.color)}</div>
         <div class="hint">${mapWord(MAP_WORDS.line)}</div>
@@ -3315,6 +3468,7 @@
       function renderNetLegend() {
         const looseShown = [...net.stars.values()].filter((st) => st.visible && !(adjacency.get(st.n.id) || []).length).length;
         $("net3d-legend").innerHTML = `
+          ${paTag("derived", { what: "The network view and its layout", block: true })}
           <div class="types">${nodeTypes.filter((t) => state.types.has(t)).map((t) => `<span>${dot(t)}${esc(typeOf(t).plural)}</span>`).join("")}</div>
           <div>${mapWord(MAP_WORDS.dot)} · ${mapWord(MAP_WORDS.color)} · ${mapWord(MAP_WORDS.size)}${scopeActive() ? " in view" : ""}</div>
           <div>${mapWord(MAP_WORDS.line)}</div>
@@ -3589,7 +3743,7 @@
         const ids = homeTypes.map((t) => new Set(papersOf(n[t]).map((p) => p.paper_id)));
         const k = [...ids[0]].filter((id) => ids.every((s) => s.has(id))).length;
         return `<p class="ex-sentence">${chip("subject", "Engineering students")} did a ${chip("task", "concept generation task")} to design a ${chip("problem", "consumer product")}, and researchers measured ${chip("construct", "cognitive fixation")}.</p>
-          ${k ? `<p class="ex-small">${plural(k, "study")} in the Atlas match this exact setup.</p>`.replace("studys", "studies") : ""}`;
+          ${k ? `<p class="ex-small">${plural(k, "study")} in the Atlas match this exact setup.${paTag("derived", { what: "Studies matching all four concepts" })}</p>`.replace("studys", "studies") : ""}`;
       }
 
       // A small labeled map: four real concepts, sized by papers, joined by same-width lines labeled with their shared papers.
@@ -3658,7 +3812,7 @@
             <p class="ex-limit"><b>Limits:</b> AI did the reading and grouping. A few placeholder concepts (${listJoin(placeholders.map((n) => `“${esc(n.label)}”`))}) are left out. There’s no formal check between multiple human reviewers yet.</p>`)}
 
           ${step("read", 4, "How to read the map", `
-            <p>The network shows every concept at once. Here are four of them.</p>
+            <p>The network shows every concept at once. Here are four of them.${paTag("derived", { what: "The network view and its layout" })}</p>
             <figure class="ex-fig">${miniMap()}</figure>
             <ul class="ex-keys">
               <li>${mapWord(MAP_WORDS.dot)}</li>
@@ -3669,7 +3823,7 @@
               <li>On a concept’s own page: ${mapWord(MAP_WORDS.rings)}</li>
             </ul>
             <p class="ex-caveat">${esc(MAP_WORDS.caveat)}</p>
-            <h3 class="ex-sub">The Map view</h3>
+            <h3 class="ex-sub">The Map view${paTag("derived", { what: "The Map view and its groupings" })}</h3>
             <p>The Map uses the same dots, sizes and colors, but groups concepts into shaded regions. Each region’s large name is a landmark you can learn. Choose how to group them: by type, by being studied together, by similar meaning, or by suggested topic families. Zoom in to see names, then lines.</p>`)}
 
           ${step("scope", 5, "What’s included, and what isn’t", `
@@ -3751,7 +3905,7 @@
             ${placeholderNote()}`),
 
           trends: section("trends", `
-            <h2>How has the field changed?</h2>
+            <h2>How has the field changed?${paTag("derived", { what: "Rising, falling and steady (share of papers, first half vs second half)" })}</h2>
             <p class="sub">Each concept's share of papers in the first half of the years you pick, compared with the second half.</p>
             <div class="trend-controls">
               <div class="trend-sort" role="group" aria-label="Sort concepts">
@@ -3770,7 +3924,7 @@
             <div id="trend-body"></div>`),
 
           planner: section("planner", `
-            <h2>Planning a study? Start from what you know.</h2>
+            <h2>Planning a study? Start from what you know.${paTag("derived", { what: "The study planner, including “Less common” gaps" })}</h2>
             <p class="sub">Pick something you already know about your study, and see what other studies paired with it.</p>
             <div class="plan-step">
               <span class="num">1</span>
@@ -4120,7 +4274,7 @@
       function renderCompare() {
         const center = byId.get(state.center);
         const [a, b] = state.compare.map((id) => byId.get(id));
-        const head = `<div class="panel-head"><h2>Compare</h2><button type="button" class="more-btn" data-action="compare-off">Done</button></div>`;
+        const head = `<div class="panel-head"><h2>Compare${paTag("derived", { what: "Compare two" })}</h2><button type="button" class="more-btn" data-action="compare-off">Done</button></div>`;
         if (!b) {
           return `${head}<div class="detail-card">
               <p class="eyebrow" style="margin-top:0">Compare two concepts</p>
@@ -4556,7 +4710,7 @@
           </div>
           <div class="row">
             <svg width="30" height="18" aria-hidden="true"><circle cx="15" cy="9" r="2.5" fill="#B8A68A"/><circle cx="15" cy="9" r="5.5" fill="none" stroke="#7C6A52" stroke-dasharray="2 2"/><circle cx="15" cy="9" r="8.5" fill="none" stroke="#7C6A52" stroke-dasharray="2 2"/></svg>
-            <span>${mapWord(MAP_WORDS.rings)}</span>
+            <span>${mapWord(MAP_WORDS.rings)}${paTag("derived", { what: "Rings (overlap ranking)" })}</span>
           </div>
           <div class="row">
             ${sliceIcon()}
@@ -4784,7 +4938,7 @@
         const chip = rangeChip();
         return `
           <div class="panel-head">
-            <h2>Connections <span class="count">(${list.length})</span></h2>
+            <h2>Connections <span class="count">(${list.length})</span>${paTag("derived", { what: "“% overlap” (shared papers ÷ papers with either)" })}</h2>
             <label class="sort">Sort
               <select data-change="conn-sort">
                 <option value="most" ${state.connSort === "most" ? "selected" : ""}>Most connected</option>
@@ -4806,7 +4960,7 @@
                 </span>
               </div>`).join("") || `<div class="empty-note">No connections${scopeActive() ? " that match your filters" : ""} of the selected types.</div>`}
           </div>
-          ${hiddenFlagged(state.center) ? `<p class="fp-hint flag-note">${plural(hiddenFlagged(state.center), "link")} to other ${esc(typeOf(byId.get(state.center).type).plural.toLowerCase())} not shown. ${esc(FLAGGED_NOTE)}</p>` : ""}
+          ${hiddenFlagged(state.center) ? `<p class="fp-hint flag-note">${plural(hiddenFlagged(state.center), "link")} to other ${esc(typeOf(byId.get(state.center).type).plural.toLowerCase())} not shown. ${esc(FLAGGED_NOTE)}${paTag("exp", { what: "Hidden same-type links", note: PA_FLAG_NOTE, keep: true })}</p>` : ""}
           ${gapsListHtml()}`;
       }
 
@@ -4823,7 +4977,7 @@
           .slice(0, 8);
         if (!missing.length) return "";
         return `<div class="gaps-list">
-          <p class="eyebrow" style="margin-top:0">Possible gaps</p>
+          <p class="eyebrow" style="margin-top:0">Possible gaps${paTag("derived", { what: "Possible gaps" })}</p>
           <p class="fp-hint" style="margin:0 0 8px">Studied with ${esc(cap(center.label))} elsewhere, but in none of the ${plural(F().pinned.size, "paper")} that include ${listJoin(state.pins.map((id) => esc(cap(byId.get(id).label))))}.</p>
           <div class="rows">${missing.map((d) => `
             <div class="conn-row" role="button" tabindex="0" data-action="open-concept" data-id="${esc(d.node.id)}">
@@ -4853,7 +5007,7 @@
               <span class="nb" style="text-decoration-color:${inkOf(neighbor.type)}">${esc(cap(neighbor.label))}</span>
             </div>
             ${badge(neighbor.type)}
-            ${link.flagged ? `<div class="gap-box flag-box"><strong>Flagged link</strong><p>Both concepts are ${esc(typeOf(center.type).plural.toLowerCase())}. ${esc(FLAGGED_NOTE)} It's hidden everywhere else in the Atlas.</p></div>` : ""}
+            ${link.flagged ? `<div class="gap-box flag-box"><strong>Flagged link</strong>${paTag("exp", { what: "Hidden same-type links", note: PA_FLAG_NOTE, keep: true })}<p>Both concepts are ${esc(typeOf(center.type).plural.toLowerCase())}. ${esc(FLAGGED_NOTE)} It's hidden everywhere else in the Atlas.</p></div>` : ""}
             ${n
               ? `<p class="sentence">${esc(cap(connectionSentence(center, neighbor, n)))}${range}.</p>`
               : `<p class="sentence">No shared papers ${scopeActive() && !rangeActive() ? "that match your filters" : `in ${rangeText()}`}.</p>`}
@@ -4864,10 +5018,10 @@
           </div>
           ${n >= 3 && link.shared >= 3 ? glanceHtml(center, neighbor, papers) + connectedHtml(center, neighbor) : ""}
           ${n ? `
-          <p class="eyebrow" style="margin-top:20px">When they met <span style="text-transform:none;letter-spacing:0">· each dot is a shared paper</span></p>
+          <p class="eyebrow" style="margin-top:20px">When they met <span style="text-transform:none;letter-spacing:0">· each dot is a shared paper</span>${paTag("derived", { what: "“When they met” timeline and trend sentence" })}</p>
           <div class="met">${metTimeline(papers, inkOf(neighbor.type))}</div>
           <p class="met-note">${esc(trendText(papers))}</p>` : ""}
-          <p class="eyebrow" style="margin-top:20px">Studies (${n})</p>
+          <p class="eyebrow" style="margin-top:20px">Studies (${n})${paTag("exp", { what: "Who, task, measured and finding on these cards" })}</p>
           <div class="study-cards">${shown.map(studyMiniCard).join("")}</div>
           ${remaining > 0 ? `<button type="button" class="load-more" data-action="more-conn-papers">Load more · ${remaining} remaining</button>` : ""}`;
       }
@@ -4890,12 +5044,12 @@
           return { name: NAMES[st], note: own ? `besides ${cap(own.label)}` : "", items: [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, k]) => ({ label: cap(byId.get(id).label), k, color: inkOf(byId.get(id).type) })) };
         });
         const mc = d3.rollups(papers.filter((p) => known(studyOf(p)?.method)), (v) => v.length, methodOf).sort((a, b) => b[1] - a[1]).slice(0, 3);
-        if (mc.length) rows.push({ name: "Method", note: "", items: mc.map(([m, k]) => ({ label: m, k, color: "var(--accent)" })) });
-        const body = rows.filter((r) => r.items.length).map((r) => `<div class="g-row">
-            <p class="k">${esc(r.name)}${r.note ? ` <span>${esc(r.note)}</span>` : ""}</p>
+        if (mc.length) rows.push({ name: "Method", note: "", items: mc.map(([m, k]) => ({ label: m, k, color: "var(--accent)" })), exp: true });
+        const body = rows.filter((r) => r.items.length).map((r) => `<div class="g-row${r.exp ? " pa-exp" : ""}">
+            <p class="k">${esc(r.name)}${r.note ? ` <span>${esc(r.note)}</span>` : ""}${r.exp ? paTag("exp", { what: "Method" }) : ""}</p>
             ${r.items.map((d) => `<div class="g-bar"><span class="lab">${esc(d.label)}</span><span class="track"><i style="width:${((d.k / n) * 100).toFixed(1)}%;background:${d.color}"></i></span><span class="num">${Math.round((d.k / n) * 100)}%</span></div>`).join("")}
           </div>`).join("");
-        return body ? `<p class="eyebrow" style="margin-top:20px">At a glance <span style="text-transform:none;letter-spacing:0">· share of ${plural(n, "shared paper")}</span></p><div class="glance">${body}</div>` : "";
+        return body ? `<p class="eyebrow" style="margin-top:20px">At a glance <span style="text-transform:none;letter-spacing:0">· share of ${plural(n, "shared paper")}</span>${paTag("derived", { what: "“At a glance” shares" })}</p><div class="glance">${body}</div>` : "";
       }
       // "How they're connected": 2–3 sentences written by AI from the shared papers' study details, with cited papers as links.
       function connectedHtml(center, neighbor) {
@@ -4903,7 +5057,7 @@
         if (!c) return "";
         const html = esc(c.text).replace(/\[([^\]]+)\]\((\d+)\)/g, (m, label, id) => (paperById.has(Number(id))
           ? `<span role="button" tabindex="0" class="ref plain" data-action="paper" data-id="${id}">${label}</span>` : label));
-        return `<div class="detail-card connected"><p class="eyebrow" style="margin-top:0">How they're connected</p><p class="conn-text">${html}</p><p class="study-note">Summarized by AI from the papers${rangeActive() || F().pinned || studyFilterActive() ? ", using all shared papers" : ""}.</p></div>`;
+        return `<div class="detail-card connected pa-exp"><p class="eyebrow" style="margin-top:0">How they're connected${paTag("exp", { what: "“How they're connected” (AI-written from the study details)" })}</p><p class="conn-text">${html}</p><p class="study-note">Summarized by AI from the papers${rangeActive() || F().pinned || studyFilterActive() ? ", using all shared papers" : ""}.</p></div>`;
       }
       // One shared paper as a small study card: who, task, measured, finding.
       function studyMiniCard(p) {
@@ -4913,7 +5067,7 @@
         return `<div class="study-mini" role="button" tabindex="0" data-action="paper" data-id="${p.paper_id}">
           <p class="t">${esc(paperTitle(p))}</p>
           <p class="m">${esc(paperAuthorsShort(p))} · ${esc(p.year)}</p>
-          ${rows ? `<dl>${rows}</dl>` : `<p class="m">${detailOf(p)?.summary ? esc(detailOf(p).summary) : "No study details yet."}</p>`}
+          ${rows ? `<dl class="pa-exp">${rows}</dl>` : `<p class="m pa-exp">${detailOf(p)?.summary ? esc(detailOf(p).summary) : "No study details yet."}</p>`}
         </div>`;
       }
 
@@ -4980,8 +5134,8 @@
       const STUDY_ROWS = [["who", "Who"], ["task", "Task"], ["problem", "Design problem"], ["measured", "Measured"], ["method", "Method"], ["finding", "Main finding"]];
       function studyCardHtml(paper) {
         const d = studyOf(paper);
-        const head = `<p class="eyebrow" style="margin-top:0">Study at a glance</p>`;
-        if (!d) return `<div class="detail-card study-card">${head}<p class="placeholder">No study details: this paper's PDF isn't in the corpus folder yet.</p></div>`;
+        const head = `<p class="eyebrow" style="margin-top:0">Study at a glance${paTag("exp", { what: "Study at a glance" })}</p>`;
+        if (!d) return `<div class="detail-card study-card pa-exp">${head}<p class="placeholder">No study details: this paper's PDF isn't in the corpus folder yet.</p></div>`;
         const val = (k) => {
           const v = d[k];
           if (!known(v)) return `<span class="nr">Not reported</span>`;
@@ -4989,7 +5143,7 @@
           if (k === "method" && d.method_detail) return `${esc(v)}<span class="prompt">${esc(d.method_detail)}</span>`;
           return esc(v);
         };
-        return `<div class="detail-card study-card">${head}
+        return `<div class="detail-card study-card pa-exp">${head}
           <dl class="study-rows">${STUDY_ROWS.map(([k, label]) => `<div><dt>${label}</dt><dd>${val(k)}</dd></div>`).join("")}</dl>
           <p class="study-note">Extracted by AI from the paper's methods section. Check the original before citing details.</p>
         </div>`;
@@ -5032,8 +5186,8 @@
 
           ${studyCardHtml(paper)}
 
-          <div class="detail-card" style="margin-top:14px">
-            <p class="eyebrow" style="margin-top:0">Cite</p>
+          <div class="detail-card pa-exp" style="margin-top:14px">
+            <p class="eyebrow" style="margin-top:0">Cite${paTag("exp", { what: "Citation, DOI link and “Find other versions”", note: PA_LOOKUP_NOTE })}</p>
             <div class="cite-box"><p class="cite" id="cite-text">${esc(citationOf(paper))}</p><button type="button" class="btn cite-copy" data-action="copy-cite">Copy</button></div>
             <div class="btn-row">
               ${info?.doi
@@ -5044,12 +5198,12 @@
             </div>
           </div>
 
-          <div class="detail-card" style="margin-top:14px">
-            <p class="eyebrow" style="margin-top:0">Summary</p>
+          <div class="detail-card pa-exp" style="margin-top:14px">
+            <p class="eyebrow" style="margin-top:0">Summary${paTag("exp", { what: "AI-written paper summary" })}</p>
             ${info?.summary ? `<p class="paper-summary">${esc(info.summary)}</p>` : `<p class="placeholder">No summary yet for this paper.</p>`}
           </div>
 
-          <p class="eyebrow" style="margin-top:22px">Related papers${rangeActive() ? ` · ${rangeText()}` : ""}</p>
+          <p class="eyebrow" style="margin-top:22px">Related papers${rangeActive() ? ` · ${rangeText()}` : ""}${paTag("derived", { what: "Related papers (most shared concepts)" })}</p>
           <div class="rows">
             ${related.map(({ paper: p, shared }) => `
               <button type="button" class="related" data-action="paper-push" data-id="${p.paper_id}">
@@ -5301,12 +5455,12 @@
         const box = (kind, key, label, on, n) => `<label><input type="checkbox" data-study="${kind}" value="${esc(key)}" ${on ? "checked" : ""} />${esc(label)} <span class="n">(${n})</span></label>`;
         const methods = [...METHODS, NR];
         return `
-          <section class="fp-section">
-            <p class="label"><span>Method</span>${state.methods ? `<button type="button" class="link-btn" data-fp="methods-all">All</button>` : ""}</p>
+          <section class="fp-section pa-exp">
+            <p class="label"><span>Method${paTag("exp", { what: "Method filter" })}</span>${state.methods ? `<button type="button" class="link-btn" data-fp="methods-all">All</button>` : ""}</p>
             <div class="filters">${methods.map((m) => box("method", m, m, !state.methods || state.methods.has(m), base.filter((p) => methodOf(p) === m).length)).join("")}</div>
           </section>
-          <section class="fp-section">
-            <p class="label"><span>Study size <span class="lc">· participants</span></span>${state.sizes ? `<button type="button" class="link-btn" data-fp="sizes-all">All</button>` : ""}</p>
+          <section class="fp-section pa-exp">
+            <p class="label"><span>Study size <span class="lc">· participants</span>${paTag("exp", { what: "Study size filter" })}</span>${state.sizes ? `<button type="button" class="link-btn" data-fp="sizes-all">All</button>` : ""}</p>
             <div class="filters">${SIZES.map((z) => box("size", z.key, z.label, !state.sizes || state.sizes.has(z.key), base.filter((p) => sizeOf(p) === z.key).length)).join("")}</div>
           </section>`;
       }
@@ -5359,7 +5513,7 @@
           ${studyFilterHtml()}
 
           <section class="fp-section">
-            <p class="label"><span>Narrow to papers that include</span></p>
+            <p class="label"><span>Narrow to papers that include${paTag("derived", { what: "Narrowing to papers with every chosen concept, and possible gaps" })}</span></p>
             ${pins ? `<div class="pin-list">${pins}</div>` : ""}
             <div class="pin-search">
               <input type="text" data-f="pin" placeholder="${state.pins.length ? "And also…" : "Add a concept…"}" autocomplete="off" aria-label="Add a concept" />
@@ -5868,6 +6022,8 @@
       function showMap(mode) {
         if (mode && modeOk(mode)) mapView.mode = mode;
         if (!modeOk(mapView.mode)) mapView.mode = "type";
+        // "Show only what's in the paper" hides Topic families (AI-suggested groups).
+        if (paperOnly && mapView.mode === "families") mapView.mode = "type";
         try { localStorage.setItem(MAP_MODE_KEY, mapView.mode); } catch {}
         state.view = "map";
         state.explore = "map";
@@ -5887,8 +6043,10 @@
 
       function renderMapHead() {
         const m = AtlasMap.MODES.find((x) => x.key === mapView.mode);
-        $("map-modes").innerHTML = AtlasMap.MODES.map((x) => `<button type="button" data-map-mode="${x.key}" class="${x.key === mapView.mode ? "on" : ""}" aria-pressed="${x.key === mapView.mode}" ${modeOk(x.key) ? "" : "disabled title=\"Grouping file missing\""}>${esc(x.label)}</button>`).join("");
-        $("map-line").innerHTML = `${esc(m.line)}${mapView.mode === "families" ? ` <span class="sugg">Suggested groups</span>` : ""}`;
+        $("map-modes").innerHTML = AtlasMap.MODES.map((x) => `<button type="button" data-map-mode="${x.key}" class="${x.key === mapView.mode ? "on" : ""}${x.key === "families" ? " pa-exp" : ""}" aria-pressed="${x.key === mapView.mode}" ${modeOk(x.key) ? "" : "disabled title=\"Grouping file missing\""}>${esc(x.label)}</button>`).join("");
+        $("map-line").innerHTML = `${esc(m.line)}${mapView.mode === "families" ? ` <span class="sugg">Suggested groups</span>` : ""}`
+          + paTag("derived", { what: "The Map view and its groupings" })
+          + (mapView.mode === "families" ? paTag("exp", { what: "Topic families", note: "Groups suggested by AI for this prototype. Not part of the IDETC 2026 paper's dataset or ontology." }) : "");
         $("map-legend").innerHTML = `
           <button type="button" class="ml-toggle" data-legend-toggle aria-expanded="true">Hide legend</button>
           <div>${mapWord(MAP_WORDS.dot)} · ${mapWord(MAP_WORDS.color)} · ${mapWord(MAP_WORDS.size)}</div>
@@ -6263,6 +6421,7 @@
         if (forced || (!done && location.hash === "#/")) setTimeout(startTour, 300);
       }
 
+      showPaperOnly();
       recomputeScope();
       renderFilterBar();
       renderNetSide();
